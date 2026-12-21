@@ -21,7 +21,7 @@ cp .env.example .env
 
 Key environment variables:
 ```env
-BOT_TOKEN=REDACTED_TELEGRAM_TOKEN_ROTATE_ME
+BOT_TOKEN=<YOUR_TELEGRAM_BOT_TOKEN>
 API_ID=21267502
 API_HASH=ff0d341105cf6ea8d645ee555e33088a
 DATABASE_URI=mongodb+srv://...

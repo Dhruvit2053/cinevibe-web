@@ -764,7 +764,7 @@ html_content = f'''<!DOCTYPE html>
                             </div>
                             <div class="p-3 rounded-xl bg-brand-card border border-white/5 space-y-1">
                                 <span class="text-brand-muted text-[10px] uppercase font-bold block">Gemini 3.1 AI API</span>
-                                <span class="font-mono text-white text-xs block">REDACTED_GEMINI_KEY_ROTATE_ME</span>
+                                <span class="font-mono text-white text-xs block">Configured via server-side GEMINI_API_KEY</span>
                                 <span class="text-[10px] text-emerald-400 font-bold">🟢 Connected to Google Generative Language</span>
                             </div>
                         </div>
@@ -855,7 +855,7 @@ html_content = f'''<!DOCTYPE html>
 
                 <div>
                     <label class="block text-brand-muted font-semibold mb-1">Gemini API Key</label>
-                    <input type="text" id="geminiApiKeyInput" value="REDACTED_GEMINI_KEY_ROTATE_ME" 
+                    <input type="text" id="geminiApiKeyInput" value="Configured via server-side GEMINI_API_KEY" 
                            class="w-full bg-brand-card border border-white/10 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-brand-gold font-mono">
                 </div>
             </div>
@@ -974,7 +974,7 @@ html_content = f'''<!DOCTYPE html>
         let activeCategory = '';
         let currentYearFilter = 'all';
         let botBaseUrl = localStorage.getItem('cinevibe_bot_url') || 'http://127.0.0.1:8080';
-        let geminiApiKey = localStorage.getItem('cinevibe_gemini_key') || 'REDACTED_GEMINI_KEY_ROTATE_ME';
+        let geminiApiKey = localStorage.getItem('cinevibe_gemini_key') || 'Configured via server-side GEMINI_API_KEY';
         let activeMirrorUrl = localStorage.getItem('cinevibe_active_mirror') || 'https://cinevibe-cinema.surge.sh/?utm=mn1';
 
         document.addEventListener('DOMContentLoaded', () => {{

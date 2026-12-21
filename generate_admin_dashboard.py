@@ -837,9 +837,9 @@ admin_html = f'''<!DOCTYPE html>
         let MISSING_CATALOG = {missing_json};
         window._tmdbResultsMap = {{}};
 
-        const TMDB_DEFAULT_KEY = "REDACTED_TMDB_KEY_ROTATE_ME";
-        const TMDB_DEFAULT_TOKEN = "REDACTED_TMDB_JWT_ROTATE_ME";
-        const DEFAULT_MASTER_PWD = "REDACTED_MASTER_PWD_ROTATE_ME";
+        const TMDB_DEFAULT_KEY = ""; // Provide via admin settings or backend proxy
+        const TMDB_DEFAULT_TOKEN = ""; // Provide via admin settings or backend proxy
+        const DEFAULT_MASTER_PWD = ""; // Set server-side admin auth — do not hardcode in client JS
 
         let tmdbKey = localStorage.getItem('cinevibe_tmdb_key') || TMDB_DEFAULT_KEY;
         let tmdbToken = localStorage.getItem('cinevibe_tmdb_token') || TMDB_DEFAULT_TOKEN;

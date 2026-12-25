@@ -1,5 +1,5 @@
 // CineVibe Service Worker for PWA Offline Caching
-const CACHE_NAME = 'cinevibe-v1.6.3';
+const CACHE_NAME = 'cinevibe-v1.7.0';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -10,7 +10,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(STATIC_ASSETS);
-    }).catch(() => {})
+    }).catch(() => { })
   );
   self.skipWaiting();
 });
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (event) => {
       .then((response) => {
         if (response && response.ok && STATIC_ASSETS.includes(reqUrl.pathname)) {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => { });
         }
         return response;
       })

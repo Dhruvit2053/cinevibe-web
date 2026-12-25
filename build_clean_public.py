@@ -162,7 +162,7 @@ html_content = f'''<!DOCTYPE html>
     <!-- ========================================== -->
     <div id="landingPage" class="relative min-h-screen flex flex-col justify-between overflow-hidden bg-black">
         <div class="absolute inset-0 bg-cover bg-center opacity-40" 
-             style="background-image: url('https://images.weserv.nl/?url=image.tmdb.org/t/p/original/nb3xI8XI3w4pMVZ38VijbsyBqP4.jpg');">
+             style="background-image: url('https://image.tmdb.org/t/p/original/nb3xI8XI3w4pMVZ38VijbsyBqP4.jpg');">
         </div>
         <div class="absolute inset-0 bg-gradient-to-t from-[#141414] via-black/75 to-black/85"></div>
         <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-[#141414]"></div>
@@ -1353,11 +1353,15 @@ html_content = f'''<!DOCTYPE html>
             showToast('Profile avatar locked!');
         }}
 
-        const DEFAULT_BOT_URL = 'https://gave-charming-understood-inclusion.trycloudflare.com';
+        const DEFAULT_BOT_URL = '';
         const CINEVIBE_CONFIG_ENDPOINT = 'https://cinevibe-config.dhruvitsarvaiya2003.workers.dev/backend';
         const _urlApiOverride = new URLSearchParams(window.location.search).get('api') || new URLSearchParams(window.location.search).get('bot');
+        const _isLocalHost = /^(127\\.0\\.0\\.1|localhost|0\\.0\\.0\\.0|192\\.168\\.|10\\.)/i.test(window.location.hostname || '') || window.location.protocol === 'file:';
+        const _localOriginBase = (_isLocalHost && /^https?:\\/\\//i.test(window.location.origin || '')) ? window.location.origin : 'http://127.0.0.1:8080';
         let savedBotUrl = ((_urlApiOverride && /^https?:\\/\\//i.test(_urlApiOverride.trim())) ? _urlApiOverride.trim() : (localStorage.getItem('cinevibe_bot_url') || '')).trim().replace(/\\/+$/, '');
-        if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl.includes('.onrender.com')) {{
+        if (_isLocalHost && !_urlApiOverride) {{
+            savedBotUrl = _localOriginBase;
+        }} else if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl.includes('.onrender.com')) {{
             savedBotUrl = DEFAULT_BOT_URL;
         }}
         localStorage.setItem('cinevibe_bot_url', savedBotUrl);
@@ -1365,7 +1369,7 @@ html_content = f'''<!DOCTYPE html>
         let geminiApiKey = localStorage.getItem('cinevibe_gemini_key') || '';
 
         async function refreshDynamicBackendUrl() {{
-            if (_urlApiOverride) return;
+            if (_urlApiOverride || _isLocalHost) return;
             try {{
                 const resp = await fetch(CINEVIBE_CONFIG_ENDPOINT, {{ cache: 'no-store' }});
                 if (!resp.ok) return;
@@ -2551,7 +2555,7 @@ html_content = f'''<!DOCTYPE html>
             const isSeries = Boolean(item.tv || cat === 'series' || cat === 'kdrama' || cat === 'anime');
             const catalogMatch = MOVIES_CATALOG.find(m => (m.title || '').toLowerCase() === title.toLowerCase());
             let pUrl = '';
-            if (item.p) pUrl = `https://images.weserv.nl/?url=image.tmdb.org/t/p/w500${{item.p}}`;
+            if (item.p) pUrl = `https://image.tmdb.org/t/p/w500${{item.p}}`;
             else if (catalogMatch && catalogMatch.poster_url) pUrl = catalogMatch.poster_url;
             else pUrl = svgPosterUrl(title, year, quality);
             const bUrl = (catalogMatch && catalogMatch.backdrop_url) ? catalogMatch.backdrop_url : pUrl;
@@ -3158,6 +3162,12 @@ html_content = f'''<!DOCTYPE html>
                 document.getElementById('modalQuality').innerText = selectedVariantObj.q;
                 document.getElementById('modalOriginalTitle').innerText = selectedVariantObj.fn || selectedMovie?.file_name || '';
                 updateMediaInfoStrip(selectedVariantObj.fn || selectedMovie?.file_name, selectedVariantObj.s || selectedMovie?.file_size_human);
+                const pfid = selectedVariantObj.id || (selectedMovie && selectedMovie.file_id) || '';
+                window._prewarmedFids = window._prewarmedFids || new Set();
+                if (pfid && !window._prewarmedFids.has(pfid)) {{
+                    window._prewarmedFids.add(pfid);
+                    setTimeout(() => fetch(`${{botBaseUrl}}/api/prewarm/${{encodeURIComponent(pfid)}}`).catch(() => {{}}), 120);
+                }}
             }}
         }}
 

@@ -241,7 +241,7 @@ admin_html = f'''<!DOCTYPE html>
         <div class="p-4 border-t border-studio-border bg-studio-card/50 m-3 rounded-xl space-y-2">
             <div class="flex items-center justify-between text-[11px]">
                 <span class="text-studio-muted font-mono">Streamer:</span>
-                <span class="text-white font-mono font-bold">Render Cloud</span>
+                <span class="text-white font-mono font-bold">Cloudflare Tunnel</span>
             </div>
             <div class="flex items-center justify-between text-[11px]">
                 <span class="text-studio-muted">Auto-Sync Status:</span>
@@ -249,7 +249,7 @@ admin_html = f'''<!DOCTYPE html>
                     <span class="w-1.5 h-1.5 rounded-full bg-studio-emerald animate-pulse"></span> TMDB Active
                 </span>
             </div>
-            <a href="https://cinevibe-cinema.surge.sh" target="_blank" class="mt-2 block w-full py-1.5 text-center rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-bold text-studio-gold border border-studio-gold/20 transition">
+            <a href="https://cinevibe-2gb.pages.dev" target="_blank" class="mt-2 block w-full py-1.5 text-center rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-bold text-studio-gold border border-studio-gold/20 transition">
                 Open Public Website ↗
             </a>
         </div>
@@ -746,14 +746,14 @@ admin_html = f'''<!DOCTYPE html>
                         </div>
                         <div class="flex items-center justify-between text-xs">
                             <span class="text-studio-muted">Current Active Mirror:</span>
-                            <code id="currentMirrorDisplay" class="text-studio-gold bg-black/50 px-2 py-0.5 rounded font-mono">https://cinevibe-cinema.surge.sh</code>
+                            <code id="currentMirrorDisplay" class="text-studio-gold bg-black/50 px-2 py-0.5 rounded font-mono">https://cinevibe-2gb.pages.dev</code>
                         </div>
                     </div>
 
                     <div class="space-y-3">
                         <label class="block text-xs font-semibold text-white">Switch Active Mirror Target:</label>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                            <button onclick="setMirror('https://cinevibe-cinema.surge.sh')" class="p-3 rounded-xl bg-studio-card hover:border-studio-gold border border-studio-border text-left">
+                            <button onclick="setMirror('https://cinevibe-2gb.pages.dev')" class="p-3 rounded-xl bg-studio-card hover:border-studio-gold border border-studio-border text-left">
                                 <span class="font-bold text-white block">cinevibe-cinema.surge.sh</span>
                                 <span class="text-[10px] text-studio-muted">Default Clean Surge Mirror</span>
                             </button>
@@ -837,23 +837,29 @@ admin_html = f'''<!DOCTYPE html>
         let MISSING_CATALOG = {missing_json};
         window._tmdbResultsMap = {{}};
 
-        const TMDB_DEFAULT_KEY = ""; // Provide via admin settings or backend proxy
-        const TMDB_DEFAULT_TOKEN = ""; // Provide via admin settings or backend proxy
-        const DEFAULT_MASTER_PWD = ""; // Set server-side admin auth — do not hardcode in client JS
+        const TMDB_DEFAULT_KEY = "";
+        const TMDB_DEFAULT_TOKEN = "";
+        const DEFAULT_MASTER_PWD = "";
 
         let tmdbKey = localStorage.getItem('cinevibe_tmdb_key') || TMDB_DEFAULT_KEY;
         let tmdbToken = localStorage.getItem('cinevibe_tmdb_token') || TMDB_DEFAULT_TOKEN;
         let geminiKey = localStorage.getItem('cinevibe_gemini_key') || '';
-        const DEFAULT_BOT_URL = 'https://gave-charming-understood-inclusion.trycloudflare.com';
+        const DEFAULT_BOT_URL = '';
         const CINEVIBE_CONFIG_ENDPOINT = 'https://cinevibe-config.dhruvitsarvaiya2003.workers.dev/backend';
+        const _isLocalHost = /^(127\\.0\\.0\\.1|localhost|0\\.0\\.0\\.0|192\\.168\\.|10\\.)/i.test(window.location.hostname || '') || window.location.protocol === 'file:';
+        const _localOriginBase = (_isLocalHost && /^https?:\\/\\//i.test(window.location.origin || '')) ? window.location.origin : 'http://127.0.0.1:8080';
         let savedBotUrl = (localStorage.getItem('cinevibe_bot_url') || '').trim().replace(/\\/+$/, '');
-        if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl.includes('.onrender.com')) {{
+        if (_isLocalHost) {{
+            savedBotUrl = _localOriginBase;
+            localStorage.setItem('cinevibe_bot_url', savedBotUrl);
+        }} else if (!savedBotUrl || savedBotUrl.includes('127.0.0.1') || savedBotUrl.includes('localhost') || savedBotUrl.includes('.onrender.com')) {{
             savedBotUrl = DEFAULT_BOT_URL;
             localStorage.setItem('cinevibe_bot_url', savedBotUrl);
         }}
         let botUrl = savedBotUrl;
 
         async function refreshAdminBackendUrl() {{
+            if (_isLocalHost) return;
             try {{
                 const resp = await fetch(CINEVIBE_CONFIG_ENDPOINT, {{ cache: 'no-store' }});
                 if (!resp.ok) return;
@@ -867,7 +873,7 @@ admin_html = f'''<!DOCTYPE html>
                 }}
             }} catch (e) {{}}
         }}
-        let currentMirror = localStorage.getItem('cinevibe_active_mirror') || 'https://cinevibe-cinema.surge.sh';
+        let currentMirror = localStorage.getItem('cinevibe_active_mirror') || 'https://cinevibe-2gb.pages.dev';
 
         // Security Vault State
         let failedAttempts = parseInt(localStorage.getItem('cinevibe_failed_auth') || '0');
@@ -1143,7 +1149,7 @@ admin_html = f'''<!DOCTYPE html>
             const container = document.getElementById('overviewTitlesGrid');
             container.innerHTML = MOVIES_CATALOG.slice(0, 6).map(m => `
                 <div class="bg-studio-card p-2 rounded-xl border border-studio-border cursor-pointer hover:border-studio-gold/40 transition" onclick="editMedia('${{escapeAttr(m.id)}}')">
-                    <img src="${{escapeAttr(m.poster_url)}}" class="w-full h-28 object-cover rounded-lg mb-1.5" onerror="this.onerror=null;this.src='https://images.weserv.nl/?url=image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg'">
+                    <img src="${{escapeAttr(m.poster_url)}}" class="w-full h-28 object-cover rounded-lg mb-1.5" onerror="this.onerror=null;this.src='https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg'">
                     <h5 class="text-[11px] font-bold text-white line-clamp-1">${{escapeHtml(m.title)}}</h5>
                     <span class="text-[10px] text-studio-muted">${{escapeHtml(m.year)}} • ${{escapeHtml(m.quality)}}</span>
                 </div>
@@ -1223,14 +1229,14 @@ admin_html = f'''<!DOCTYPE html>
                 grid.innerHTML = data.results.map(m => {{
                     window._tmdbResultsMap[m.id] = m;
                     const posterPath = m.poster_path 
-                        ? `https://images.weserv.nl/?url=image.tmdb.org/t/p/w500${{m.poster_path}}`
-                        : 'https://images.weserv.nl/?url=image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg';
+                        ? `https://image.tmdb.org/t/p/w500${{m.poster_path}}`
+                        : 'https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg';
 
                     const inCatalog = MOVIES_CATALOG.some(c => (c.title || '').toLowerCase() === (m.title || '').toLowerCase());
 
                     return `
                         <div class="p-4 rounded-xl bg-studio-panel border border-studio-border flex gap-3">
-                            <img src="${{escapeAttr(posterPath)}}" class="w-20 h-28 object-cover rounded-lg shrink-0 bg-black border border-white/5" onerror="this.onerror=null;this.src='https://images.weserv.nl/?url=image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg'">
+                            <img src="${{escapeAttr(posterPath)}}" class="w-20 h-28 object-cover rounded-lg shrink-0 bg-black border border-white/5" onerror="this.onerror=null;this.src='https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg'">
                             <div class="flex-1 flex flex-col justify-between min-w-0">
                                 <div>
                                     <div class="flex items-center justify-between gap-1">
@@ -1283,10 +1289,10 @@ admin_html = f'''<!DOCTYPE html>
             document.getElementById('formOverview').value = m.overview || '';
             
             const posterUrl = m.poster_path 
-                ? `https://images.weserv.nl/?url=image.tmdb.org/t/p/w500${{m.poster_path}}`
+                ? `https://image.tmdb.org/t/p/w500${{m.poster_path}}`
                 : '';
             const backdropUrl = m.backdrop_path
-                ? `https://images.weserv.nl/?url=image.tmdb.org/t/p/original${{m.backdrop_path}}`
+                ? `https://image.tmdb.org/t/p/original${{m.backdrop_path}}`
                 : posterUrl;
 
             document.getElementById('formPoster').value = posterUrl;
@@ -1340,7 +1346,7 @@ admin_html = f'''<!DOCTYPE html>
             tbody.innerHTML = list.map(m => `
                 <tr class="hover:bg-white/5 transition">
                     <td class="p-3 flex items-center gap-2.5">
-                        <img src="${{escapeAttr(m.poster_url)}}" class="w-8 h-12 object-cover rounded bg-black shrink-0 border border-white/10" onerror="this.onerror=null;this.src='https://images.weserv.nl/?url=image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg'">
+                        <img src="${{escapeAttr(m.poster_url)}}" class="w-8 h-12 object-cover rounded bg-black shrink-0 border border-white/10" onerror="this.onerror=null;this.src='https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg'">
                         <div>
                             <span class="font-bold text-white block">${{escapeHtml(m.title)}}</span>
                             <span class="text-[10px] text-studio-muted font-mono">${{escapeHtml(m.file_name)}}</span>

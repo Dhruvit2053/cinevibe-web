@@ -291,7 +291,7 @@
                         <span class="hidden sm:inline">Surprise</span>
                     </button>
 
-                    <button onclick="openLibraryHub('watchlist')" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-white/5 hover:bg-white/15 text-white text-xs font-semibold transition" title="My List & History (W)">
+                    <button onclick="openLibraryHub('watchlist')" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-white/5 hover:bg-white/15 text-white text-xs font-semibold transition whitespace-nowrap shrink-0" title="My List & History (W)">
                         <i class="fa-solid fa-bookmark text-[#E50914] text-xs"></i>
                         <span class="hidden sm:inline">My List</span>
                         <span id="watchlistBadge" class="px-1.5 py-0.2 rounded bg-[#E50914] text-white text-[10px] font-extrabold">0</span>
@@ -16084,8 +16084,6 @@
                     const inp = document.getElementById('botBaseUrlInput');
                     if (inp) inp.value = botBaseUrl;
                     checkConnectionHint();
-                    autoSyncLiveCatalog();
-                    checkStreamerHealth(false);
                 }
             } catch (e) {}
         }
@@ -16352,10 +16350,19 @@
             renderYearPills();
             initSlider();
             renderSections();
-            autoSyncLiveCatalog();
             loadFullDatabaseIndex();
-            checkStreamerHealth(false);
-            refreshDynamicBackendUrl();
+            // Resolve latest live tunnel URL from Cloudflare Worker BEFORE calling backend (avoids stale tunnel CORS errors!)
+            if (_isLocalHost || _urlApiOverride) {
+                autoSyncLiveCatalog();
+                checkStreamerHealth(false);
+            } else {
+                refreshDynamicBackendUrl().finally(() => {
+                    if (botBaseUrl) {
+                        autoSyncLiveCatalog();
+                        checkStreamerHealth(false);
+                    }
+                });
+            }
 
             // Handle deep-link URL params (?cat=..., ?q=..., ?movie=...)
             if (urlParams.get('cat')) setCategory(urlParams.get('cat'));
@@ -16478,8 +16485,8 @@
             const dots = document.getElementById('sliderDots');
             const dotCap = Math.min(8, featured.length);
             dots.innerHTML = Array.from({ length: dotCap }, (_, i) => `
-                <button onclick="goToSlide(${i})" aria-label="Slide ${i + 1}" class="w-2 h-2 rounded-full transition-all ${i === 0 ? 'w-6 bg-brand-gold' : 'bg-white/40'}"></button>
-            `).join('') + (featured.length > dotCap ? `<span class="ml-2 text-[10px] font-mono text-white/60 whitespace-nowrap">${featured.length} featured</span>` : '');
+                <button onclick="goToSlide(${i})" aria-label="Slide ${i + 1}" class="shrink-0 w-2 h-2 rounded-full transition-all ${i === 0 ? 'w-6 bg-brand-gold' : 'bg-white/40'}"></button>
+            `).join('') + (featured.length > dotCap ? `<span class="ml-3 px-1.5 py-0.5 rounded bg-black/55 text-[10px] font-mono text-white/80 whitespace-nowrap shrink-0">${featured.length} featured</span>` : '');
 
             if (sliderInterval) clearInterval(sliderInterval);
             if (!sliderPaused) sliderInterval = setInterval(nextSlide, 6000);
@@ -16496,7 +16503,7 @@
                 const btns = dotsEl.querySelectorAll('button');
                 const activeIdx = btns.length ? (index % btns.length) : 0;
                 btns.forEach((b, i) => {
-                    b.className = `w-2 h-2 rounded-full transition-all ${i === activeIdx ? 'w-6 bg-brand-gold' : 'bg-white/40'}`;
+                    b.className = `shrink-0 w-2 h-2 rounded-full transition-all ${i === activeIdx ? 'w-6 bg-brand-gold' : 'bg-white/40'}`;
                 });
             }
 

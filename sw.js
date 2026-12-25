@@ -1,5 +1,5 @@
 // CineVibe Service Worker for PWA Offline Caching
-const CACHE_NAME = 'cinevibe-v1.7.0';
+const CACHE_NAME = 'cinevibe-v1.7.1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

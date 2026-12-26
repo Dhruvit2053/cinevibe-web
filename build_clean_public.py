@@ -820,6 +820,7 @@ html_content = f'''<!DOCTYPE html>
                             <span class="px-1.5 py-0.5 rounded bg-[#E50914] text-white font-display text-xs leading-none">N</span>
                             <span id="inlinePlayerTitle" class="font-bold text-white truncate">CineVibe Player</span>
                             <span id="inlineTrackStatus" class="hidden sm:inline px-2 py-0.5 rounded bg-white/10 text-[10px] text-gray-300 font-semibold">Checking tracks...</span>
+                            <span id="inlineBufferBadge" class="hidden sm:inline px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/25 text-[10px] text-emerald-300 font-semibold">Buf: 0s</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <select onchange="setPlaybackSpeed(this.value)" class="px-2 py-1 rounded bg-[#181818] border border-white/15 text-[11px] text-white" title="Playback Speed">
@@ -876,8 +877,8 @@ html_content = f'''<!DOCTYPE html>
                         <span>WATCH PLAYER TAB</span>
                     </button>
                     <button onclick="triggerStream('download')" class="py-3 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-extrabold text-xs transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-download"></i>
-                        <span>FAST DOWNLOAD (8X)</span>
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>TURBO DOWNLOAD</span>
                     </button>
                     <div class="flex gap-2">
                         <button onclick="openTelegramBot()" class="flex-1 py-3 px-3 rounded-xl bg-[#229ED9]/20 hover:bg-[#229ED9]/30 text-[#229ED9] border border-[#229ED9]/30 font-extrabold text-xs transition flex items-center justify-center gap-1.5" title="Get in Telegram Bot">
@@ -889,6 +890,30 @@ html_content = f'''<!DOCTYPE html>
                         <button onclick="copyTelegramPost()" class="px-3.5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-brand-muted hover:text-white transition" title="Copy Formatted Telegram Post">
                             <i class="fa-solid fa-copy"></i>
                         </button>
+                    </div>
+                </div>
+
+                <!-- ADAPTIVE TURBO DOWNLOADER HUD -->
+                <div id="turboDlPanel" class="hidden p-3.5 rounded-xl bg-[#111815] border border-emerald-500/30 space-y-2.5 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">TURBO DL</span>
+                            <span id="turboDlName" class="text-white font-semibold truncate max-w-[260px] sm:max-w-md">Preparing...</span>
+                        </div>
+                        <span id="turboDlStatus" class="text-emerald-300 font-mono text-[11px]">Probing...</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div id="turboDlBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-200" style="width:0%"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-300 font-mono">
+                        <span id="turboDlStats">0.00 MB / ? MB • 0.00 MB/s</span>
+                        <span id="turboDlEta">Conns: 1x • ETA: --</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                        <button type="button" id="turboPauseBtn" onclick="toggleTurboPause()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-[11px] transition">Pause</button>
+                        <button type="button" id="turboRetryBtn" onclick="retryTurboDownload()" class="hidden px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold text-[11px] transition">Retry</button>
+                        <button type="button" onclick="fallbackBrowserDownload()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-[11px] transition">Browser Direct DL</button>
+                        <button type="button" onclick="closeTurboDownload()" class="ml-auto px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold text-[11px] transition">Cancel</button>
                     </div>
                 </div>
 
@@ -3237,18 +3262,339 @@ html_content = f'''<!DOCTYPE html>
 
             if (mode === 'download') {{
                 recordDownloadLog(selectedMovie, qLabel, epLabel);
-                showToast(`Starting ${{qLabel}} download for ${{selectedMovie.title}}${{epLabel}}...`);
-                const a = document.createElement('a');
-                a.href = streamUrl;
-                a.target = '_blank';
-                a.rel = 'noopener';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
+                const dlName = (selectedVariantObj && selectedVariantObj.fn) || `${{selectedMovie.title}}${{epLabel}}_${{qLabel}}.mkv`;
+                startTurboDownload(streamUrl, dlName);
             }} else {{
                 showToast(`Streaming ${{selectedMovie.title}}${{epLabel}} in ${{qLabel}}...`);
                 window.open(streamUrl, '_blank', 'noopener');
             }}
+        }}
+
+        const _turboState = {{
+            active: false,
+            paused: false,
+            url: '',
+            filename: 'video.mkv',
+            totalBytes: 0,
+            downloadedBytes: 0,
+            chunks: [],
+            nextIdx: 0,
+            completedSet: new Set(),
+            inFlightSet: new Set(),
+            controllers: new Set(),
+            targetConns: 2,
+            writable: null,
+            memChunks: null,
+            startTs: 0,
+            lastSampleTs: 0,
+            lastSampleBytes: 0,
+            speedMbps: 0,
+            bestSpeedMbps: 0,
+            mode: 'disk'
+        }};
+
+        function _formatBytes(b) {{
+            if (!b || b <= 0) return '0 B';
+            const mb = b / (1024 * 1024);
+            if (mb >= 1024) return `${{(mb / 1024).toFixed(2)}} GB`;
+            if (mb >= 1) return `${{mb.toFixed(1)}} MB`;
+            return `${{(b / 1024).toFixed(0)}} KB`;
+        }}
+
+        function _formatEta(sec) {{
+            if (!isFinite(sec) || sec <= 0) return '--';
+            const s = Math.round(sec);
+            if (s < 60) return `${{s}}s`;
+            const m = Math.floor(s / 60);
+            if (m < 60) return `${{m}}m ${{s % 60}}s`;
+            return `${{Math.floor(m / 60)}}h ${{m % 60}}m`;
+        }}
+
+        function _updateTurboHud(statusText, isError = false) {{
+            const panel = document.getElementById('turboDlPanel');
+            if (!panel) return;
+            panel.classList.remove('hidden');
+            const nameEl = document.getElementById('turboDlName');
+            const stEl = document.getElementById('turboDlStatus');
+            const barEl = document.getElementById('turboDlBar');
+            const statsEl = document.getElementById('turboDlStats');
+            const etaEl = document.getElementById('turboDlEta');
+            const pauseBtn = document.getElementById('turboPauseBtn');
+            const retryBtn = document.getElementById('turboRetryBtn');
+            if (nameEl) nameEl.innerText = _turboState.filename;
+            if (stEl) {{
+                stEl.innerText = statusText;
+                stEl.className = isError ? 'text-rose-400 font-mono text-[11px]' : 'text-emerald-300 font-mono text-[11px]';
+            }}
+            const tot = _turboState.totalBytes;
+            const dl = _turboState.downloadedBytes;
+            const pct = tot > 0 ? Math.min(100, (dl / tot) * 100) : 0;
+            if (barEl) barEl.style.width = `${{pct.toFixed(1)}}%`;
+            const mbps = _turboState.speedMbps;
+            if (statsEl) statsEl.innerText = `${{_formatBytes(dl)}} / ${{tot > 0 ? _formatBytes(tot) : '?'}} (${{pct.toFixed(1)}}%) • ${{mbps.toFixed(2)}} MB/s`;
+            const etaSec = (mbps > 0.05 && tot > dl) ? ((tot - dl) / (mbps * 1024 * 1024)) : 0;
+            if (etaEl) etaEl.innerText = `Conns: ${{_turboState.targetConns}}x (${{_turboState.mode}}) • ETA: ${{_formatEta(etaSec)}}`;
+            if (pauseBtn) pauseBtn.innerText = _turboState.paused ? 'Resume' : 'Pause';
+            if (retryBtn) retryBtn.classList.toggle('hidden', !isError);
+        }}
+
+        function _abortTurboWorkers() {{
+            _turboState.controllers.forEach(c => {{ try {{ c.abort(); }} catch (e) {{}} }});
+            _turboState.controllers.clear();
+            _turboState.inFlightSet.clear();
+        }}
+
+        async function _probeRangeSupport(url) {{
+            try {{
+                const res = await fetch(url, {{ method: 'HEAD' }});
+                const acceptRanges = (res.headers.get('Accept-Ranges') || '').toLowerCase();
+                const len = parseInt(res.headers.get('Content-Length') || '0', 10);
+                if (res.ok && len > 0 && acceptRanges.includes('bytes')) {{
+                    return {{ supported: true, size: len }};
+                }}
+            }} catch (e) {{}}
+            try {{
+                const res2 = await fetch(url, {{ headers: {{ 'Range': 'bytes=0-0' }} }});
+                const cr = res2.headers.get('Content-Range') || '';
+                const m = cr.match(/bytes\\s+0-0\\/(\\d+)/i);
+                try {{ await res2.body?.cancel(); }} catch (e) {{}}
+                if (res2.status === 206 && m) {{
+                    return {{ supported: true, size: parseInt(m[1], 10) }};
+                }}
+            }} catch (e) {{}}
+            return {{ supported: false, size: 0 }};
+        }}
+
+        async function startTurboDownload(url, filename) {{
+            const cleanName = String(filename || 'cinevibe_video.mkv').replace(/[<>:"/\\\\|?*]+/g, '_').trim();
+            if (_turboState.active) {{
+                _abortTurboWorkers();
+                if (_turboState.writable) {{
+                    try {{ await _turboState.writable.abort(); }} catch (e) {{}}
+                    _turboState.writable = null;
+                }}
+            }}
+            _turboState.active = true;
+            _turboState.paused = false;
+            _turboState.url = url;
+            _turboState.filename = cleanName;
+            _turboState.totalBytes = 0;
+            _turboState.downloadedBytes = 0;
+            _turboState.chunks = [];
+            _turboState.nextIdx = 0;
+            _turboState.completedSet = new Set();
+            _turboState.inFlightSet = new Set();
+            _turboState.targetConns = 2;
+            _turboState.writable = null;
+            _turboState.memChunks = null;
+            _turboState.speedMbps = 0;
+            _turboState.bestSpeedMbps = 0;
+            _turboState.startTs = performance.now();
+            _turboState.lastSampleTs = _turboState.startTs;
+            _turboState.lastSampleBytes = 0;
+
+            let diskWritable = null;
+            if (typeof window.showSaveFilePicker === 'function') {{
+                try {{
+                    const handle = await window.showSaveFilePicker({{ suggestedName: cleanName }});
+                    diskWritable = await handle.createWritable();
+                    _turboState.mode = 'disk';
+                }} catch (e) {{
+                    if (e && e.name === 'AbortError') {{
+                        _turboState.active = false;
+                        return;
+                    }}
+                }}
+            }}
+
+            _updateTurboHud('Probing Range...');
+            const probe = await _probeRangeSupport(url);
+            if (!_turboState.active) {{
+                if (diskWritable) try {{ await diskWritable.abort(); }} catch (e) {{}}
+                return;
+            }}
+
+            if (!probe.supported || probe.size <= 0) {{
+                if (diskWritable) try {{ await diskWritable.abort(); }} catch (e) {{}}
+                _turboState.mode = 'browser';
+                _updateTurboHud('Fallback Direct DL');
+                fallbackBrowserDownload();
+                return;
+            }}
+
+            const maxBlobBytes = 350 * 1024 * 1024;
+            if (!diskWritable && probe.size > maxBlobBytes) {{
+                _turboState.mode = 'browser';
+                _turboState.totalBytes = probe.size;
+                _updateTurboHud('Browser DL (Mobile Safe)');
+                fallbackBrowserDownload();
+                return;
+            }}
+
+            _turboState.totalBytes = probe.size;
+            _turboState.writable = diskWritable;
+            _turboState.mode = diskWritable ? 'disk' : 'memory';
+
+            const partSize = probe.size >= 512 * 1024 * 1024 ? 4 * 1024 * 1024 : 2 * 1024 * 1024;
+            const chunks = [];
+            for (let off = 0, idx = 0; off < probe.size; off += partSize, idx++) {{
+                const end = Math.min(probe.size - 1, off + partSize - 1);
+                chunks.push({{ idx, start: off, end }});
+            }}
+            _turboState.chunks = chunks;
+            if (!diskWritable) _turboState.memChunks = new Array(chunks.length);
+            _turboState.targetConns = Math.min(4, Math.max(2, chunks.length));
+            showToast(`Turbo Download started (${{_turboState.mode === 'disk' ? 'Direct-to-Disk' : 'Parallel Blob'}})...`);
+            _runTurboPool();
+        }}
+
+        async function _runTurboPool() {{
+            if (!_turboState.active || _turboState.paused) return;
+            _updateTurboHud('Downloading...');
+
+            const speedTick = setInterval(() => {{
+                if (!_turboState.active || _turboState.paused) {{ clearInterval(speedTick); return; }}
+                const now = performance.now();
+                const dt = (now - _turboState.lastSampleTs) / 1000;
+                if (dt >= 0.6) {{
+                    const db = _turboState.downloadedBytes - _turboState.lastSampleBytes;
+                    const curMbps = (db / (1024 * 1024)) / dt;
+                    _turboState.speedMbps = (_turboState.speedMbps * 0.4) + (curMbps * 0.6);
+                    if (_turboState.speedMbps > _turboState.bestSpeedMbps) {{
+                        _turboState.bestSpeedMbps = _turboState.speedMbps;
+                        if (_turboState.targetConns < 8) _turboState.targetConns = Math.min(8, _turboState.targetConns + 1);
+                    }}
+                    _turboState.lastSampleTs = now;
+                    _turboState.lastSampleBytes = _turboState.downloadedBytes;
+                    _updateTurboHud('Downloading...');
+                }}
+            }}, 500);
+
+            const nextPendingChunk = () => {{
+                for (let i = 0; i < _turboState.chunks.length; i++) {{
+                    if (!_turboState.completedSet.has(i) && !_turboState.inFlightSet.has(i)) return _turboState.chunks[i];
+                }}
+                return null;
+            }};
+
+            let hadFatalError = false;
+            const workerFn = async () => {{
+                while (_turboState.active && !_turboState.paused && !hadFatalError) {{
+                    if (_turboState.inFlightSet.size >= _turboState.targetConns) break;
+                    const ch = nextPendingChunk();
+                    if (!ch) break;
+                    _turboState.inFlightSet.add(ch.idx);
+                    const ctrl = new AbortController();
+                    _turboState.controllers.add(ctrl);
+                    try {{
+                        const res = await fetch(_turboState.url, {{
+                            headers: {{ 'Range': `bytes=${{ch.start}}-${{ch.end}}` }},
+                            signal: ctrl.signal
+                        }});
+                        if (res.status !== 206 && res.status !== 200) throw new Error(`HTTP ${{res.status}}`);
+                        const buf = await res.arrayBuffer();
+                        if (_turboState.writable) {{
+                            await _turboState.writable.write({{ type: 'write', position: ch.start, data: new Uint8Array(buf) }});
+                        }} else if (_turboState.memChunks) {{
+                            _turboState.memChunks[ch.idx] = buf;
+                        }}
+                        _turboState.downloadedBytes += buf.byteLength;
+                        _turboState.completedSet.add(ch.idx);
+                    }} catch (err) {{
+                        if (err && err.name === 'AbortError') break;
+                        _turboState.targetConns = Math.max(1, _turboState.targetConns - 1);
+                        hadFatalError = true;
+                        _updateTurboHud(`Error: ${{err.message || 'Network'}}`, true);
+                        break;
+                    }} finally {{
+                        _turboState.controllers.delete(ctrl);
+                        _turboState.inFlightSet.delete(ch.idx);
+                    }}
+                }}
+            }};
+
+            try {{
+                const poolPromises = [];
+                for (let w = 0; w < 8; w++) poolPromises.push(workerFn());
+                await Promise.all(poolPromises);
+            }} finally {{
+                clearInterval(speedTick);
+            }}
+
+            if (!_turboState.active || _turboState.paused || hadFatalError) return;
+            if (_turboState.completedSet.size === _turboState.chunks.length) {{
+                try {{
+                    if (_turboState.writable) {{
+                        await _turboState.writable.close();
+                        _turboState.writable = null;
+                    }} else if (_turboState.memChunks) {{
+                        const blob = new Blob(_turboState.memChunks, {{ type: 'application/octet-stream' }});
+                        const bUrl = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = bUrl;
+                        a.download = _turboState.filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        setTimeout(() => URL.revokeObjectURL(bUrl), 30000);
+                        _turboState.memChunks = null;
+                    }}
+                    const elapsed = Math.max(0.1, (performance.now() - _turboState.startTs) / 1000);
+                    _turboState.speedMbps = (_turboState.totalBytes / (1024 * 1024)) / elapsed;
+                    _turboState.active = false;
+                    _updateTurboHud('Completed');
+                    showToast(`Turbo Download complete (${{_turboState.speedMbps.toFixed(2)}} MB/s avg)!`);
+                }} catch (e) {{
+                    _updateTurboHud(`Save failed: ${{e.message}}`, true);
+                }}
+            }}
+        }}
+
+        function toggleTurboPause() {{
+            if (!_turboState.active) return;
+            if (_turboState.paused) {{
+                _turboState.paused = false;
+                _turboState.lastSampleTs = performance.now();
+                _turboState.lastSampleBytes = _turboState.downloadedBytes;
+                _runTurboPool();
+            }} else {{
+                _turboState.paused = true;
+                _abortTurboWorkers();
+                _updateTurboHud('Paused');
+            }}
+        }}
+
+        function retryTurboDownload() {{
+            if (!_turboState.url) return;
+            _turboState.paused = false;
+            _turboState.active = true;
+            _runTurboPool();
+        }}
+
+        function fallbackBrowserDownload() {{
+            const url = _turboState.url || (selectedMovie ? buildStreamUrl(selectedMovie, 'download') : '');
+            if (!url) return;
+            const a = document.createElement('a');
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('Opened direct browser download.');
+        }}
+
+        async function closeTurboDownload() {{
+            _turboState.active = false;
+            _turboState.paused = false;
+            _abortTurboWorkers();
+            if (_turboState.writable) {{
+                try {{ await _turboState.writable.abort(); }} catch (e) {{}}
+                _turboState.writable = null;
+            }}
+            _turboState.memChunks = null;
+            const panel = document.getElementById('turboDlPanel');
+            if (panel) panel.classList.add('hidden');
         }}
 
         let activeTrackKey = '';
@@ -3332,9 +3678,29 @@ html_content = f'''<!DOCTYPE html>
             }};
             // Defer track probing until AFTER playback starts smoothly so startup speed stays 100% max
             const tKeyForClosure = activeTrackKey;
+            const _playStartTs = performance.now();
+            const _updateBufBadge = () => {{
+                const bEl = document.getElementById('inlineBufferBadge');
+                if (!bEl || !vid.buffered) return;
+                let ahead = 0;
+                const cur = vid.currentTime || 0;
+                for (let i = 0; i < vid.buffered.length; i++) {{
+                    const s = vid.buffered.start(i);
+                    const e = vid.buffered.end(i);
+                    if (cur >= s - 0.5 && cur <= e) {{
+                        ahead = Math.max(0, e - cur);
+                        break;
+                    }}
+                }}
+                bEl.innerText = `Buf: ${{ahead.toFixed(1)}}s`;
+            }};
+            vid.onprogress = _updateBufBadge;
             vid.onplaying = () => {{
                 if (inlineStallTimer) {{ clearTimeout(inlineStallTimer); inlineStallTimer = null; }}
                 if (alertBox) alertBox.classList.add('hidden');
+                const startupMs = Math.round(performance.now() - _playStartTs);
+                if (st && startupMs > 0 && startupMs < 60000) st.innerText = `Started ${{startupMs}}ms`;
+                _updateBufBadge();
                 vid.onplaying = null;
                 setTimeout(() => loadInlineMediaTracks(tKeyForClosure), 900);
                 setTimeout(() => {{
@@ -3354,11 +3720,12 @@ html_content = f'''<!DOCTYPE html>
                 if (!inlineUsingCompatAudio && activeTrackKey) {{
                     switchInlineAudio('0', true);
                 }} else {{
-                    showToast('Playback stalled — try Watch Player Tab or Fast Download.', true);
+                    showToast('Playback stalled — try Watch Player Tab or Turbo Download.', true);
                 }}
             }};
             setTimeout(() => loadInlineMediaTracks(tKeyForClosure), 4500);
             vid.ontimeupdate = () => {{
+                _updateBufBadge();
                 if (vid.currentTime > 5) {{
                     progMap[progKey] = Math.floor(vid.currentTime);
                     saveStore('cinevibe_video_progress', progMap);

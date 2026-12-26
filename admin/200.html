@@ -87,8 +87,8 @@
                     CineVibe Shield Vault • Level 4 Clearance
                 </span>
                 <h2 class="text-xl font-extrabold text-white mt-3">Admin Command Studio</h2>
-                <p class="text-xs text-studio-muted mt-1">Authorized Admin Session Required</p>
-                
+                <p class="text-xs text-studio-muted mt-1">Authorized Identity: <code class="text-white font-mono">dhruvitsarvaiya2003@gmail.com</code></p>
+                <p class="text-[11px] text-studio-muted">Telegram: <code class="text-studio-gold font-mono">@dhruvit2053</code></p>
             </div>
 
             <!-- Passcode Form -->
@@ -123,7 +123,7 @@
             <div id="otpAuthSection" class="hidden space-y-4 text-left">
                 <div class="p-3 rounded-xl bg-studio-card border border-studio-border text-xs text-studio-muted space-y-1">
                     <span class="text-white font-bold block">Emergency 2FA Verification:</span>
-                    <p class="text-[11px]">Security code will be generated for the configured administrator <b class="text-studio-gold">@admin</b>.</p>
+                    <p class="text-[11px]">Security code will be generated for <b class="text-studio-gold">dhruvitsarvaiya2003@gmail.com</b> and your Telegram <b class="text-studio-gold">@dhruvit2053</b>.</p>
                 </div>
 
                 <div>
@@ -215,6 +215,10 @@
                     <i class="fa-solid fa-shield-halved text-sm w-4 text-studio-emerald"></i>
                     <span>Domain Shield Mirrors</span>
                 </button>
+                <button onclick="switchTab('perf')" id="nav-perf" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-studio-muted hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-gauge-high text-sm w-4 text-studio-cyan"></i>
+                    <span>Live Performance</span>
+                </button>
                 <button onclick="switchTab('settings')" id="nav-settings" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-studio-muted hover:text-white hover:bg-white/5 transition">
                     <i class="fa-solid fa-sliders text-sm w-4"></i>
                     <span>Engine & Security Config</span>
@@ -287,6 +291,7 @@
             <button onclick="switchTab('editor')" id="mob-nav-editor" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">Add/Edit</button>
             <button onclick="switchTab('ai')" id="mob-nav-ai" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">AI Studio</button>
             <button onclick="switchTab('shield')" id="mob-nav-shield" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">Shield</button>
+            <button onclick="switchTab('perf')" id="mob-nav-perf" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">Perf</button>
             <button onclick="switchTab('settings')" id="mob-nav-settings" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">Settings</button>
         </div>
 
@@ -611,7 +616,7 @@
 
                         <!-- Image Previews -->
                         <div class="flex items-center gap-4 p-3 rounded-xl bg-studio-card/60 border border-studio-border">
-                            <img id="previewPosterImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Poster" class="w-16 h-24 object-cover rounded-lg bg-black border border-white/10 shrink-0">
+                            <img id="previewPosterImg" src="" alt="Poster" class="w-16 h-24 object-cover rounded-lg bg-black border border-white/10 shrink-0">
                             <div class="space-y-1">
                                 <span class="text-[11px] font-bold text-white">Live Artwork Preview</span>
                                 <p class="text-[10px] text-studio-muted">Ensure posters are high-resolution and match the official title.</p>
@@ -739,7 +744,7 @@
                         <label class="block text-xs font-semibold text-white">Switch Active Mirror Target:</label>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                             <button onclick="setMirror('https://cinevibe-2gb.pages.dev')" class="p-3 rounded-xl bg-studio-card hover:border-studio-gold border border-studio-border text-left">
-                                <span class="font-bold text-white block">cinevibe-2gb.pages.dev</span>
+                                <span class="font-bold text-white block">cinevibe-cinema.surge.sh</span>
                                 <span class="text-[10px] text-studio-muted">Default Clean Surge Mirror</span>
                             </button>
                             <button onclick="setMirror('https://new16.hdhub4u.cl/?utm=mn1')" class="p-3 rounded-xl bg-studio-card hover:border-studio-gold border border-studio-border text-left">
@@ -779,7 +784,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-studio-muted mb-1 text-[11px] font-semibold">Security Registered Email:</label>
-                                    <input type="email" value="admin@configured" readonly class="w-full p-2.5 rounded-xl bg-studio-panel/50 border border-studio-border text-studio-muted font-mono text-xs cursor-not-allowed">
+                                    <input type="email" value="dhruvitsarvaiya2003@gmail.com" readonly class="w-full p-2.5 rounded-xl bg-studio-panel/50 border border-studio-border text-studio-muted font-mono text-xs cursor-not-allowed">
                                 </div>
                             </div>
                         </div>
@@ -804,10 +809,83 @@
                             <input type="text" id="cfgBotUrl" class="w-full p-2.5 rounded-xl bg-studio-card border border-studio-border text-white font-mono text-xs focus:outline-none focus:border-studio-gold">
                         </div>
 
+                        <div>
+                            <label class="block text-studio-muted mb-1 text-[11px] font-semibold">Perf Telemetry Token (/perftoken from Bot DM):</label>
+                            <input type="password" id="cfgPerfToken" placeholder="Paste PERF_API_TOKEN for /api/perf..." class="w-full p-2.5 rounded-xl bg-studio-card border border-studio-border text-white font-mono text-xs focus:outline-none focus:border-studio-gold">
+                        </div>
+
                         <div class="pt-2 flex justify-end gap-3">
                             <button onclick="saveAllSettings()" class="px-6 py-2.5 rounded-xl bg-studio-gold text-black font-extrabold text-xs hover:bg-studio-goldDark">Save All Settings</button>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 9: LIVE PERFORMANCE TELEMETRY          -->
+            <!-- ========================================== -->
+            <div id="tab-perf" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-studio-panel p-5 rounded-2xl border border-studio-border">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-gauge-high text-studio-cyan"></i>
+                            <span>ByteStreamer Real-Time Performance Dashboard</span>
+                        </h3>
+                        <p class="text-xs text-studio-muted mt-0.5">Live telemetry from /api/perf (polls every 2.5s while open).</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="perfConnBadge" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-mono text-studio-muted">Idle</span>
+                        <button onclick="fetchPerfTelemetry(true)" class="px-3 py-1.5 rounded-lg bg-studio-cyan/20 hover:bg-studio-cyan/30 border border-studio-cyan/30 text-studio-cyan text-xs font-bold transition">Refresh Now</button>
+                    </div>
+                </div>
+
+                <div id="perfAuthBox" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <span class="text-amber-200 font-semibold">Authorization required for /api/perf. Send /perftoken to your bot in DM and paste the token here:</span>
+                    <div class="flex items-center gap-2">
+                        <input type="password" id="inlinePerfTokenInput" placeholder="Paste Perf Token..." class="px-3 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-white font-mono text-xs">
+                        <button onclick="saveInlinePerfToken()" class="px-3 py-1.5 rounded-lg bg-studio-gold text-black font-extrabold text-xs">Unlock Metrics</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Throughput (Server Egress / Telegram In)</div>
+                        <div id="perfThroughput" class="text-xl font-extrabold text-white font-mono">0.00 / 0.00 MB/s</div>
+                        <div id="perfBytesTot" class="text-[11px] text-studio-cyan font-mono">Served: 0 MB • TG In: 0 MB</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">CPU Load & SoC Temperature</div>
+                        <div id="perfCpu" class="text-xl font-extrabold text-white font-mono">--%</div>
+                        <div id="perfTemp" class="text-[11px] text-amber-300 font-mono">Thermal: --</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Physical RAM & Shared Block Cache</div>
+                        <div id="perfRam" class="text-xl font-extrabold text-white font-mono">0 / 512 MB</div>
+                        <div id="perfMemAvail" class="text-[11px] text-studio-emerald font-mono">MemAvail: -- MB • Pressure: --</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Cache Efficiency & Singleflight</div>
+                        <div id="perfHitRatio" class="text-xl font-extrabold text-studio-gold font-mono">0.0%</div>
+                        <div id="perfCacheCounts" class="text-[11px] text-studio-muted font-mono">Hits: 0 • Misses: 0 • Dedupes: 0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Active Workloads & Adaptive Pool</div>
+                        <div id="perfActive" class="text-xl font-extrabold text-white font-mono">0 Streams • 0 DL</div>
+                        <div id="perfPool" class="text-[11px] text-studio-cyan font-mono">Clients: 1 • DC Sockets: --</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Telegram Latency, Startup & Errors</div>
+                        <div id="perfLatency" class="text-xl font-extrabold text-white font-mono">RTT: -- ms</div>
+                        <div id="perfStartupErr" class="text-[11px] text-rose-300 font-mono">Startup: -- ms • Err/1m: 0 • FW/1m: 0</div>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-studio-panel border border-studio-border space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-white">Runtime Optimization Feature Flags</h4>
+                        <span id="perfUptime" class="text-[11px] font-mono text-studio-muted">Uptime: --</span>
+                    </div>
+                    <div id="perfFlagsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono"></div>
                 </div>
             </div>
 
@@ -15121,414 +15199,6 @@
       "720p",
       "480p"
     ]
-  },
-  {
-    "id": "loafer-the-hero-web-es-2024",
-    "title": "Loafer The Hero WEB- Es",
-    "year": 2024,
-    "rating": 8.0,
-    "runtime": "2h 15m",
-    "quality": "720p HD",
-    "category": "hollywood",
-    "type": "movie",
-    "languages": [
-      "Hindi",
-      "English"
-    ],
-    "genres": [
-      "Cinema",
-      "Action"
-    ],
-    "director": "CineVibe Curated",
-    "cast": [],
-    "overview": "Loafer The Hero WEB- Es is now available for high-speed streaming & download on CineVibe.",
-    "poster_url": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27450%27%20viewBox%3D%270%200%20300%20450%27%3E%3Crect%20width%3D%27300%27%20height%3D%27450%27%20fill%3D%27%23121212%27/%3E%3Crect%20x%3D%2712%27%20y%3D%2712%27%20width%3D%27276%27%20height%3D%27426%27%20fill%3D%27none%27%20stroke%3D%27%23FFC928%27%20stroke-width%3D%271.5%27%20opacity%3D%270.35%27%20rx%3D%2712%27/%3E%3Ctext%20x%3D%27150%27%20y%3D%27230%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27800%27%20font-size%3D%2718%27%20fill%3D%27%23FFFFFF%27%20text-anchor%3D%27middle%27%3ELoafer%20The%20Hero%20WEB-%20E%3C/text%3E%3Ctext%20x%3D%27150%27%20y%3D%27265%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27600%27%20font-size%3D%2713%27%20fill%3D%27%23FFC928%27%20text-anchor%3D%27middle%27%3E2024%20%E2%80%A2%20720p%20HD%3C/text%3E%3C/svg%3E",
-    "backdrop_url": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27450%27%20viewBox%3D%270%200%20300%20450%27%3E%3Crect%20width%3D%27300%27%20height%3D%27450%27%20fill%3D%27%23121212%27/%3E%3Crect%20x%3D%2712%27%20y%3D%2712%27%20width%3D%27276%27%20height%3D%27426%27%20fill%3D%27none%27%20stroke%3D%27%23FFC928%27%20stroke-width%3D%271.5%27%20opacity%3D%270.35%27%20rx%3D%2712%27/%3E%3Ctext%20x%3D%27150%27%20y%3D%27230%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27800%27%20font-size%3D%2718%27%20fill%3D%27%23FFFFFF%27%20text-anchor%3D%27middle%27%3ELoafer%20The%20Hero%20WEB-%20E%3C/text%3E%3Ctext%20x%3D%27150%27%20y%3D%27265%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27600%27%20font-size%3D%2713%27%20fill%3D%27%23FFC928%27%20text-anchor%3D%27middle%27%3E2024%20%E2%80%A2%20720p%20HD%3C/text%3E%3C/svg%3E",
-    "release_date": "2024-01-01",
-    "release_month": 1,
-    "release_month_name": "January",
-    "file_name": "Loafer The Hero (Loafer 2015) UNCUT 720p WEB-Rip x264 Es.mkv",
-    "file_size": 1518293233,
-    "file_size_human": "1.41 GiB",
-    "file_id": "BAADAQADfwMAAnERWEfGsO6p7KQ4eRYE",
-    "stream_msg_id": 200,
-    "stream_hash": "AgADlive",
-    "featured": false,
-    "tv": false,
-    "variants": [
-      {
-        "q": "720p",
-        "h": 720,
-        "s": "1.41 GiB",
-        "id": "BAADAQADfwMAAnERWEfGsO6p7KQ4eRYE",
-        "fn": "Loafer The Hero (Loafer 2015) UNCUT 720p WEB-Rip x264 Es.mkv"
-      }
-    ],
-    "resolutions": [
-      "720p"
-    ],
-    "updated_at": 1796991597
-  },
-  {
-    "id": "africa-1999",
-    "title": "Africa",
-    "year": 1999,
-    "rating": 4.8,
-    "runtime": "2h 15m",
-    "quality": "HD",
-    "category": "hollywood",
-    "type": "movie",
-    "languages": [
-      "Hindi",
-      "English"
-    ],
-    "genres": [
-      "Adventure",
-      "Drama"
-    ],
-    "director": "CineVibe Curated",
-    "cast": [],
-    "overview": "A troubled supermodel struggles to survive after a car accident leaves her stranded in the African bush.",
-    "poster_url": "https://image.tmdb.org/t/p/w500/uBHyT8YD1Yzo5CsxHxuEJLrgwpW.jpg",
-    "backdrop_url": "https://image.tmdb.org/t/p/original/lAoPa0QijpTvbo5r970RKXJpRWa.jpg",
-    "release_date": "1999-02-18",
-    "release_month": 2,
-    "release_month_name": "February",
-    "file_name": "Africa_1999_HQ_HDRip _720p_x264_Tamil_+_Eng_AAC_.mkv",
-    "file_size": 904206098,
-    "file_size_human": "862.32 MiB",
-    "file_id": "BAADBAADbh8AAg_AeFCV9PtC2ImZwBYE",
-    "stream_msg_id": 200,
-    "stream_hash": "AgADlive",
-    "featured": true,
-    "tv": false,
-    "variants": [
-      {
-        "q": "HD",
-        "h": 720,
-        "s": "862.32 MiB",
-        "id": "BAADBAADbh8AAg_AeFCV9PtC2ImZwBYE",
-        "fn": "Africa_1999_HQ_HDRip _720p_x264_Tamil_+_Eng_AAC_.mkv"
-      }
-    ],
-    "resolutions": [
-      "HD"
-    ],
-    "updated_at": 1796991593
-  },
-  {
-    "id": "facebook-wala-pyar-2019",
-    "backdrop_url": "https://image.tmdb.org/t/p/w500/wRhjBGsatjG4QW2iWjWgVFjnxMi.jpg",
-    "cast": [],
-    "category": "hollywood",
-    "director": "CineVibe Curated",
-    "featured": true,
-    "file_id": "BAADBAADMyUAAizgsFBKucp0WxZMIhYE",
-    "file_name": "Facebook Wala Pyar (2019) 480p WEB-DL hindi.mkv",
-    "file_size": 766977191,
-    "file_size_human": "731.45 MiB",
-    "genres": [
-      "Cinema",
-      "Action"
-    ],
-    "languages": [
-      "Hindi"
-    ],
-    "overview": "Rebelling against the family's generation-old tradition of settling for arranged marriages, Raj Kuwar Chaturvedi (Rahul Bagga) chats a certain Miss Kumari Boby (Nancy Thakkar) up on his new found digital interest - Facebook - till he learns that their chance encounter was no coincidence after all.",
-    "poster_url": "https://image.tmdb.org/t/p/w500/wRhjBGsatjG4QW2iWjWgVFjnxMi.jpg",
-    "quality": "720p",
-    "rating": 8.2,
-    "release_date": "2019-02-14",
-    "release_month": 2,
-    "release_month_name": "February",
-    "resolutions": [
-      "720p",
-      "480p"
-    ],
-    "runtime": "2h 15m",
-    "stream_hash": "AgADlive",
-    "stream_msg_id": 200,
-    "title": "Facebook Wala Pyar",
-    "tv": false,
-    "type": "movie",
-    "updated_at": 1796991593,
-    "variants": [
-      {
-        "q": "720p",
-        "h": 720,
-        "s": "1.45 GiB",
-        "id": "BAADBAADNiUAAizgsFCMdX4421Zk5xYE",
-        "fn": "Facebook Wala Pyar (2019) 720p WEB-DL hindi.mkv"
-      },
-      {
-        "q": "480p",
-        "h": 480,
-        "s": "731.45 MiB",
-        "id": "BAADBAADMyUAAizgsFBKucp0WxZMIhYE",
-        "fn": "Facebook Wala Pyar (2019) 480p WEB-DL hindi.mkv"
-      }
-    ],
-    "year": 2019
-  },
-  {
-    "id": "x-men-2000",
-    "backdrop_url": "https://image.tmdb.org/t/p/original/3QUVzbcNyfGe3ocWkYAT8emK8Co.jpg",
-    "cast": [],
-    "category": "hollywood",
-    "director": "CineVibe Curated",
-    "featured": true,
-    "file_id": "BAADBAADchsAAgXj-VIUn7k88SwpUBYE",
-    "file_name": "X_Men_2000_REMASTERED_720p_10bit_BluRay_x265_HEVC_Hindi_VCD_DD_2.mkv",
-    "file_size": 1387790257,
-    "file_size_human": "1.29 GiB",
-    "genres": [
-      "Adventure",
-      "Action",
-      "Sci-Fi"
-    ],
-    "languages": [
-      "Hindi",
-      "English"
-    ],
-    "overview": "Two mutants, Rogue and Wolverine, come to a private academy for their kind whose resident superhero team, the X-Men, must oppose a terrorist organization with similar powers.",
-    "poster_url": "https://image.tmdb.org/t/p/w500/bRDAc4GogyS9ci3ow7UnInOcriN.jpg",
-    "quality": "HD",
-    "rating": 7.0,
-    "release_date": "2000-07-13",
-    "release_month": 7,
-    "release_month_name": "July",
-    "resolutions": [
-      "HD"
-    ],
-    "runtime": "2h 15m",
-    "stream_hash": "AgADlive",
-    "stream_msg_id": 200,
-    "title": "X-Men",
-    "tv": false,
-    "type": "movie",
-    "updated_at": 1796991592,
-    "variants": [
-      {
-        "q": "HD",
-        "h": 720,
-        "s": "1.29 GiB",
-        "id": "BAADBAADchsAAgXj-VIUn7k88SwpUBYE",
-        "fn": "X_Men_2000_REMASTERED_720p_10bit_BluRay_x265_HEVC_Hindi_VCD_DD_2.mkv"
-      },
-      {
-        "q": "HD",
-        "h": 720,
-        "s": "2.77 GiB",
-        "id": "BAADBAADcxsAAgXj-VL182AUs1f6JBYE",
-        "fn": "X_Men_2000_1080p_10bit_BluRay_x265_HEVC_Hindi_VCD_DD_2_0_+_Hindi.mkv"
-      }
-    ],
-    "year": 2000
-  },
-  {
-    "id": "the-glass-coffin-2018",
-    "backdrop_url": "https://image.tmdb.org/t/p/original/aBjkEGlUtJF01Nrc8Mf4Kh8IRTx.jpg",
-    "cast": [],
-    "category": "hollywood",
-    "director": "CineVibe Curated",
-    "featured": true,
-    "file_id": "BAADBAADUR8AAg_AeFDdCOjkXEKzlRYE",
-    "file_name": "The.Glass.Coffin.2018.1080p.AMZN.WEB-DL.DUAL.DDP2.0.H.26.mkv",
-    "file_size": 1467634678,
-    "file_size_human": "1.37 GiB",
-    "genres": [
-      "Thriller",
-      "Horror"
-    ],
-    "languages": [
-      "Hindi",
-      "English"
-    ],
-    "overview": "A famous actress is trapped by an unknown captor in the limo sent to take her to the gala at which she will collect a lifetime achievement award.",
-    "poster_url": "https://image.tmdb.org/t/p/w500/fKjy03z1GscyJyrkoCSMQDv4DYa.jpg",
-    "quality": "1080p",
-    "rating": 5.1,
-    "release_date": "2016-09-30",
-    "release_month": 9,
-    "release_month_name": "September",
-    "resolutions": [
-      "1080p",
-      "HD"
-    ],
-    "runtime": "2h 15m",
-    "stream_hash": "AgADlive",
-    "stream_msg_id": 200,
-    "title": "The Glass Coffin",
-    "tv": false,
-    "type": "movie",
-    "updated_at": 1796991592,
-    "variants": [
-      {
-        "q": "1080p",
-        "h": 1080,
-        "s": "1.37 GiB",
-        "id": "BAADBAADUR8AAg_AeFDdCOjkXEKzlRYE",
-        "fn": "The.Glass.Coffin.2018.1080p.AMZN.WEB-DL.DUAL.DDP2.0.H.26.mkv"
-      },
-      {
-        "q": "HD",
-        "h": 720,
-        "s": "158.54 MiB",
-        "id": "BAADBAADSB8AAg_AeFBqchuceVTT6hYE",
-        "fn": "The.Glass.Coffin.2018.405p.AMZN.WEB-DL.DUAL.AAC2.0.H.264.mkv"
-      }
-    ],
-    "year": 2018
-  },
-  {
-    "id": "kanam-2022",
-    "backdrop_url": "https://image.tmdb.org/t/p/original/aatZYYVD8ViFRuIaI8pWyc6Upi7.jpg",
-    "cast": [],
-    "category": "south",
-    "director": "CineVibe Curated",
-    "featured": true,
-    "file_id": "BAADBAAD8BUAArHwgVLwyHQwFc7aHBYE",
-    "file_name": "Oke Oka Jeevitham 2022 1080p WEBRip [Hindi (HQ) + Kannada AA.Mkv",
-    "file_size": 2966846211,
-    "file_size_human": "2.76 GiB",
-    "genres": [
-      "Drama",
-      "Fantasy",
-      "Sci-Fi"
-    ],
-    "languages": [
-      "Hindi",
-      "English",
-      "Kannada"
-    ],
-    "overview": "A struggling young musician, along with his two friends, with the help of a quantum physicist goes back in time to prevent the death of his mother. What happens next?",
-    "poster_url": "https://image.tmdb.org/t/p/w500/hzorfVrtVuRoAQbMPzsvQkf3kQM.jpg",
-    "quality": "1080p",
-    "rating": 7.3,
-    "release_date": "2022-09-09",
-    "release_month": 9,
-    "release_month_name": "September",
-    "resolutions": [
-      "1080p",
-      "HD"
-    ],
-    "runtime": "2h 15m",
-    "stream_hash": "AgADlive",
-    "stream_msg_id": 200,
-    "title": "Kanam",
-    "tv": false,
-    "type": "movie",
-    "updated_at": 1796991592,
-    "variants": [
-      {
-        "q": "1080p",
-        "h": 1080,
-        "s": "2.76 GiB",
-        "id": "BAADBAAD8BUAArHwgVLwyHQwFc7aHBYE",
-        "fn": "Oke Oka Jeevitham 2022 1080p WEBRip [Hindi (HQ) + Kannada AA.Mkv"
-      },
-      {
-        "q": "HD",
-        "h": 720,
-        "s": "936.66 MiB",
-        "id": "BAADBQADJQoAAg3EOFdidEaPWmvRkBYE",
-        "fn": "Oke_Oka_Jeevitham_2022_720p_HEVC_HDRip_Dual_Audio_Hindi_HQ_Dub_or.mp4"
-      }
-    ],
-    "year": 2022
-  },
-  {
-    "id": "american-pie-presents-girls-rules-2020",
-    "title": "American Pie Presents: Girls' Rules",
-    "year": 2020,
-    "rating": 6.0,
-    "runtime": "2h 15m",
-    "quality": "HD",
-    "category": "hollywood",
-    "type": "movie",
-    "languages": [
-      "Hindi",
-      "English"
-    ],
-    "genres": [
-      "Comedy"
-    ],
-    "director": "CineVibe Curated",
-    "cast": [],
-    "overview": "It's Senior year at East Great Falls. Annie, Kayla, Michelle, and Stephanie decide to harness their girl power and band together to get what they want their last year of high school.",
-    "poster_url": "https://image.tmdb.org/t/p/w500/xqvX5A24dbIWaeYsMTxxKX5qOfz.jpg",
-    "backdrop_url": "https://image.tmdb.org/t/p/original/jejWIpt7Igv7DhLWJayiiGLpkK7.jpg",
-    "release_date": "2020-10-06",
-    "release_month": 10,
-    "release_month_name": "October",
-    "file_name": "American_Pie_Presents_Girls_Rules_2020_720p_10bit_BluRay_x265_HEVC.mkv",
-    "file_size": 1231020063,
-    "file_size_human": "1.15 GiB",
-    "file_id": "BAADBAADF1IAAp4jaVCxqSqYo4IbcRYE",
-    "stream_msg_id": 200,
-    "stream_hash": "AgADlive",
-    "featured": true,
-    "tv": false,
-    "variants": [
-      {
-        "q": "HD",
-        "h": 720,
-        "s": "1.15 GiB",
-        "id": "BAADBAADF1IAAp4jaVCxqSqYo4IbcRYE",
-        "fn": "American_Pie_Presents_Girls_Rules_2020_720p_10bit_BluRay_x265_HEVC.mkv"
-      }
-    ],
-    "resolutions": [
-      "HD"
-    ],
-    "updated_at": 1796991592
-  },
-  {
-    "id": "godzilla-minus-one-ja-2024",
-    "title": "Godzilla Minus One Ja",
-    "year": 2024,
-    "rating": 8.0,
-    "runtime": "2h 15m",
-    "quality": "720p HD",
-    "category": "hollywood",
-    "type": "movie",
-    "languages": [
-      "Hindi",
-      "English"
-    ],
-    "genres": [
-      "Cinema",
-      "Action"
-    ],
-    "director": "CineVibe Curated",
-    "cast": [],
-    "overview": "Godzilla Minus One Ja is now available for high-speed streaming & download on CineVibe.",
-    "poster_url": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27450%27%20viewBox%3D%270%200%20300%20450%27%3E%3Crect%20width%3D%27300%27%20height%3D%27450%27%20fill%3D%27%23121212%27/%3E%3Crect%20x%3D%2712%27%20y%3D%2712%27%20width%3D%27276%27%20height%3D%27426%27%20fill%3D%27none%27%20stroke%3D%27%23FFC928%27%20stroke-width%3D%271.5%27%20opacity%3D%270.35%27%20rx%3D%2712%27/%3E%3Ctext%20x%3D%27150%27%20y%3D%27230%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27800%27%20font-size%3D%2718%27%20fill%3D%27%23FFFFFF%27%20text-anchor%3D%27middle%27%3EGodzilla%20Minus%20One%20Ja%3C/text%3E%3Ctext%20x%3D%27150%27%20y%3D%27265%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27600%27%20font-size%3D%2713%27%20fill%3D%27%23FFC928%27%20text-anchor%3D%27middle%27%3E2024%20%E2%80%A2%20720p%20HD%3C/text%3E%3C/svg%3E",
-    "backdrop_url": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27450%27%20viewBox%3D%270%200%20300%20450%27%3E%3Crect%20width%3D%27300%27%20height%3D%27450%27%20fill%3D%27%23121212%27/%3E%3Crect%20x%3D%2712%27%20y%3D%2712%27%20width%3D%27276%27%20height%3D%27426%27%20fill%3D%27none%27%20stroke%3D%27%23FFC928%27%20stroke-width%3D%271.5%27%20opacity%3D%270.35%27%20rx%3D%2712%27/%3E%3Ctext%20x%3D%27150%27%20y%3D%27230%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27800%27%20font-size%3D%2718%27%20fill%3D%27%23FFFFFF%27%20text-anchor%3D%27middle%27%3EGodzilla%20Minus%20One%20Ja%3C/text%3E%3Ctext%20x%3D%27150%27%20y%3D%27265%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27600%27%20font-size%3D%2713%27%20fill%3D%27%23FFC928%27%20text-anchor%3D%27middle%27%3E2024%20%E2%80%A2%20720p%20HD%3C/text%3E%3C/svg%3E",
-    "release_date": "2024-01-01",
-    "release_month": 1,
-    "release_month_name": "January",
-    "file_name": "Godzilla Minus One (2023) 720p 10bit BluRay x265 HEVC Ja.mkv",
-    "file_size": 1112527693,
-    "file_size_human": "1.04 GiB",
-    "file_id": "BAADBAADlyUAArdeEVGu1JO1lAeOLhYE",
-    "stream_msg_id": 200,
-    "stream_hash": "AgADlive",
-    "featured": false,
-    "tv": false,
-    "variants": [
-      {
-        "q": "720p",
-        "h": 720,
-        "s": "1.04 GiB",
-        "id": "BAADBAADlyUAArdeEVGu1JO1lAeOLhYE",
-        "fn": "Godzilla Minus One (2023) 720p 10bit BluRay x265 HEVC Ja.mkv"
-      }
-    ],
-    "resolutions": [
-      "720p"
-    ],
-    "updated_at": 1796991592
   }
 ];
         let MISSING_CATALOG = [
@@ -15618,6 +15288,10 @@
             localStorage.setItem('cinevibe_bot_url', savedBotUrl);
         }
         let botUrl = savedBotUrl;
+        const _urlPerfParam = new URLSearchParams(window.location.search || '').get('perf_token') || '';
+        if (_urlPerfParam) localStorage.setItem('cinevibe_perf_token', _urlPerfParam.trim());
+        let perfToken = (localStorage.getItem('cinevibe_perf_token') || '').trim();
+        let perfPollTimer = null;
 
         async function refreshAdminBackendUrl() {
             if (_isLocalHost) return;
@@ -15665,6 +15339,8 @@
             document.getElementById('cfgTmdbToken').value = tmdbToken;
             document.getElementById('cfgGeminiKey').value = geminiKey;
             document.getElementById('cfgBotUrl').value = botUrl;
+            const cfgPerfInp = document.getElementById('cfgPerfToken');
+            if (cfgPerfInp) cfgPerfInp.value = perfToken;
             document.getElementById('currentMirrorDisplay').innerText = currentMirror;
             refreshAdminBackendUrl();
 
@@ -15704,22 +15380,8 @@
                 return;
             }
 
-            const entered = (document.getElementById('vaultPasswordInput').value || '').trim();
+            const entered = document.getElementById('vaultPasswordInput').value;
             const currentMaster = localStorage.getItem('cinevibe_master_pwd') || DEFAULT_MASTER_PWD;
-            if (!entered) {
-                showToast('Password is required! Cannot unlock with blank password.', true);
-                return;
-            }
-            if (!currentMaster) {
-                if (entered.length < 6) {
-                    showToast('First-time setup: enter a local password (min 6 chars).', true);
-                    return;
-                }
-                localStorage.setItem('cinevibe_master_pwd', entered);
-                showToast('Local admin password initialized for this browser.');
-                grantAccess();
-                return;
-            }
 
             if (entered === currentMaster) {
                 grantAccess();
@@ -15798,9 +15460,9 @@
             document.getElementById('otpInputGroup').classList.remove('hidden');
             document.getElementById('sendOtpBtn').classList.add('hidden');
 
-            showToast(`Emergency 2FA OTP sent to admin@configured and @admin!`);
+            showToast(`Emergency 2FA OTP sent to dhruvitsarvaiya2003@gmail.com and @dhruvit2053!`);
             
-            alert(`[CineVibe Security Vault Alert]\n\nTo: admin@configured\nTelegram: @admin\n\nYour 6-Digit One-Time Security Code is:\n>>>  ${activeOtpCode}  <<<\n\nValid for 5 minutes.`);
+            alert(`[CineVibe Security Vault Alert]\n\nTo: dhruvitsarvaiya2003@gmail.com\nTelegram: @dhruvit2053\n\nYour 6-Digit One-Time Security Code is:\n>>>  ${activeOtpCode}  <<<\n\nValid for 5 minutes.`);
 
             if (otpTimerInterval) clearInterval(otpTimerInterval);
             otpTimerInterval = setInterval(() => {
@@ -15877,7 +15539,7 @@
 
         // Tab Switching
         function switchTab(tabId) {
-            const tabs = ['overview', 'tmdb', 'inventory', 'missing', 'editor', 'ai', 'shield', 'settings'];
+            const tabs = ['overview', 'tmdb', 'inventory', 'missing', 'editor', 'ai', 'shield', 'perf', 'settings'];
             tabs.forEach(t => {
                 const el = document.getElementById(`tab-${t}`);
                 const btn = document.getElementById(`nav-${t}`);
@@ -15902,9 +15564,90 @@
                 'editor': 'Add & Edit Cinema Media',
                 'ai': 'Gemini AI Studio Assistant',
                 'shield': 'Domain Shield Mirrors (HDHub4u-Style)',
+                'perf': 'Live Performance & Telemetry',
                 'settings': 'Security, Engine & API Configuration'
             };
             document.getElementById('pageTitle').innerText = titleMap[tabId] || 'Admin Studio';
+            if (tabId === 'perf') {
+                startPerfPolling();
+            } else {
+                stopPerfPolling();
+            }
+        }
+
+        function startPerfPolling() {
+            stopPerfPolling();
+            fetchPerfTelemetry(false);
+            perfPollTimer = setInterval(() => fetchPerfTelemetry(false), 2500);
+        }
+
+        function stopPerfPolling() {
+            if (perfPollTimer) {
+                clearInterval(perfPollTimer);
+                perfPollTimer = null;
+            }
+        }
+
+        function saveInlinePerfToken() {
+            const inp = document.getElementById('inlinePerfTokenInput');
+            if (!inp) return;
+            perfToken = inp.value.trim();
+            localStorage.setItem('cinevibe_perf_token', perfToken);
+            const cfgInp = document.getElementById('cfgPerfToken');
+            if (cfgInp) cfgInp.value = perfToken;
+            fetchPerfTelemetry(true);
+        }
+
+        async function fetchPerfTelemetry(manual = false) {
+            const badge = document.getElementById('perfConnBadge');
+            const authBox = document.getElementById('perfAuthBox');
+            if (!botUrl) {
+                if (badge) badge.innerText = 'No Bot URL';
+                return;
+            }
+            try {
+                const headers = perfToken ? { 'Authorization': `Bearer ${perfToken}` } : {};
+                const res = await fetch(`${botUrl}/api/perf`, { headers, cache: 'no-store' });
+                if (res.status === 401 || res.status === 403 || res.status === 503) {
+                    if (badge) badge.innerText = `HTTP ${res.status} Auth`;
+                    if (authBox) authBox.classList.remove('hidden');
+                    return;
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const d = await res.json();
+                if (authBox) authBox.classList.add('hidden');
+                if (badge) badge.innerText = 'Live • OK';
+
+                const flags = d.flags || {};
+                const socksMap = d.dc_targets || d.dc_sockets || {};
+                const socks = Object.entries(socksMap).map(([k, v]) => `DC${k}:${v}`).join(' ') || '--';
+
+                document.getElementById('perfThroughput').innerText = `${Number(d.upload_mb_s || 0).toFixed(2)} / ${Number(d.telegram_mb_s || 0).toFixed(2)} MB/s`;
+                document.getElementById('perfBytesTot').innerText = `Served: ${Number(d.total_served_mb || 0).toFixed(1)} MB • TG In: ${Number(d.total_telegram_mb || 0).toFixed(1)} MB`;
+                document.getElementById('perfCpu').innerText = d.cpu_percent != null ? `${d.cpu_percent}%` : 'N/A';
+                document.getElementById('perfTemp').innerText = d.cpu_temp_c != null ? `SoC Temp: ${d.cpu_temp_c} °C` : 'Thermal sensor unavailable on host';
+                const cUsed = Number(d.cache_used_mb || 0).toFixed(1);
+                const cBudg = Number(d.cache_limit_mb || 0).toFixed(0);
+                document.getElementById('perfRam').innerText = `${cUsed} / ${cBudg} MB cache`;
+                document.getElementById('perfMemAvail').innerText = `MemAvail: ${d.ram_available_mb ?? 'N/A'}/${d.ram_total_mb ?? '?'} MB • Pressure: ${d.cache_pressure || 'normal'}`;
+                document.getElementById('perfHitRatio').innerText = `${Number(d.cache_hit_ratio || 0).toFixed(1)}%`;
+                document.getElementById('perfCacheCounts').innerText = `Hits: ${d.cache_hits || 0} • Misses: ${d.cache_misses || 0} • Dedupes: ${d.singleflight_dedupes || 0}`;
+                document.getElementById('perfActive').innerText = `${d.active_streams || 0} Streams • ${d.active_downloads || 0} DL`;
+                document.getElementById('perfPool').innerText = `Clients: ${d.active_clients || 1} • Sockets: ${socks}`;
+                document.getElementById('perfLatency').innerText = d.telegram_rtt_ms != null ? `TG RTT: ${d.telegram_rtt_ms} ms` : 'TG RTT: -- ms';
+                document.getElementById('perfStartupErr').innerText = `Startup: ${d.video_startup_ms ?? '--'} ms • 503: ${d.retries_503 || 0} • FW: ${d.flood_waits || 0} • Err: ${d.transport_errors || 0}`;
+                document.getElementById('perfUptime').innerText = `Uptime: ${Math.floor((d.uptime_sec || 0) / 60)}m ${Math.floor((d.uptime_sec || 0) % 60)}s`;
+
+                const fGrid = document.getElementById('perfFlagsGrid');
+                if (fGrid) {
+                    fGrid.innerHTML = Object.entries(flags).map(([k, v]) =>
+                        `<div class="px-2.5 py-1.5 rounded-lg bg-studio-card border border-studio-border flex items-center justify-between gap-2"><span class="text-studio-muted truncate">${escapeHtml(k)}</span><span class="font-bold ${v ? 'text-studio-emerald' : 'text-rose-400'}">${escapeHtml(String(v))}</span></div>`
+                    ).join('');
+                }
+            } catch (e) {
+                if (badge) badge.innerText = 'Offline';
+                if (manual) showToast(`Failed to reach /api/perf: ${e.message}`, true);
+            }
         }
 
         function updateMetrics() {
@@ -16451,6 +16194,11 @@
                 document.getElementById('cfgBotUrl').value = cleanBotUrl;
             }
             botUrl = cleanBotUrl;
+            const cfgPerfInp = document.getElementById('cfgPerfToken');
+            if (cfgPerfInp) {
+                perfToken = cfgPerfInp.value.trim();
+                localStorage.setItem('cinevibe_perf_token', perfToken);
+            }
 
             localStorage.setItem('cinevibe_tmdb_key', tmdbKey);
             localStorage.setItem('cinevibe_tmdb_token', tmdbToken);

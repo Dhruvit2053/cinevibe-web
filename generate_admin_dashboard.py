@@ -230,6 +230,10 @@ admin_html = f'''<!DOCTYPE html>
                     <i class="fa-solid fa-shield-halved text-sm w-4 text-studio-emerald"></i>
                     <span>Domain Shield Mirrors</span>
                 </button>
+                <button onclick="switchTab('perf')" id="nav-perf" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-studio-muted hover:text-white hover:bg-white/5 transition">
+                    <i class="fa-solid fa-gauge-high text-sm w-4 text-studio-cyan"></i>
+                    <span>Live Performance</span>
+                </button>
                 <button onclick="switchTab('settings')" id="nav-settings" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-studio-muted hover:text-white hover:bg-white/5 transition">
                     <i class="fa-solid fa-sliders text-sm w-4"></i>
                     <span>Engine & Security Config</span>
@@ -302,6 +306,7 @@ admin_html = f'''<!DOCTYPE html>
             <button onclick="switchTab('editor')" id="mob-nav-editor" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">Add/Edit</button>
             <button onclick="switchTab('ai')" id="mob-nav-ai" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">AI Studio</button>
             <button onclick="switchTab('shield')" id="mob-nav-shield" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">Shield</button>
+            <button onclick="switchTab('perf')" id="mob-nav-perf" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">Perf</button>
             <button onclick="switchTab('settings')" id="mob-nav-settings" class="mob-tab px-2.5 py-1.5 rounded-lg bg-white/5 text-studio-muted shrink-0">Settings</button>
         </div>
 
@@ -819,10 +824,83 @@ admin_html = f'''<!DOCTYPE html>
                             <input type="text" id="cfgBotUrl" class="w-full p-2.5 rounded-xl bg-studio-card border border-studio-border text-white font-mono text-xs focus:outline-none focus:border-studio-gold">
                         </div>
 
+                        <div>
+                            <label class="block text-studio-muted mb-1 text-[11px] font-semibold">Perf Telemetry Token (/perftoken from Bot DM):</label>
+                            <input type="password" id="cfgPerfToken" placeholder="Paste PERF_API_TOKEN for /api/perf..." class="w-full p-2.5 rounded-xl bg-studio-card border border-studio-border text-white font-mono text-xs focus:outline-none focus:border-studio-gold">
+                        </div>
+
                         <div class="pt-2 flex justify-end gap-3">
                             <button onclick="saveAllSettings()" class="px-6 py-2.5 rounded-xl bg-studio-gold text-black font-extrabold text-xs hover:bg-studio-goldDark">Save All Settings</button>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- TAB 9: LIVE PERFORMANCE TELEMETRY          -->
+            <!-- ========================================== -->
+            <div id="tab-perf" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-studio-panel p-5 rounded-2xl border border-studio-border">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-gauge-high text-studio-cyan"></i>
+                            <span>ByteStreamer Real-Time Performance Dashboard</span>
+                        </h3>
+                        <p class="text-xs text-studio-muted mt-0.5">Live telemetry from /api/perf (polls every 2.5s while open).</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="perfConnBadge" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-mono text-studio-muted">Idle</span>
+                        <button onclick="fetchPerfTelemetry(true)" class="px-3 py-1.5 rounded-lg bg-studio-cyan/20 hover:bg-studio-cyan/30 border border-studio-cyan/30 text-studio-cyan text-xs font-bold transition">Refresh Now</button>
+                    </div>
+                </div>
+
+                <div id="perfAuthBox" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <span class="text-amber-200 font-semibold">Authorization required for /api/perf. Send /perftoken to your bot in DM and paste the token here:</span>
+                    <div class="flex items-center gap-2">
+                        <input type="password" id="inlinePerfTokenInput" placeholder="Paste Perf Token..." class="px-3 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-white font-mono text-xs">
+                        <button onclick="saveInlinePerfToken()" class="px-3 py-1.5 rounded-lg bg-studio-gold text-black font-extrabold text-xs">Unlock Metrics</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Throughput (Server Egress / Telegram In)</div>
+                        <div id="perfThroughput" class="text-xl font-extrabold text-white font-mono">0.00 / 0.00 MB/s</div>
+                        <div id="perfBytesTot" class="text-[11px] text-studio-cyan font-mono">Served: 0 MB • TG In: 0 MB</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">CPU Load & SoC Temperature</div>
+                        <div id="perfCpu" class="text-xl font-extrabold text-white font-mono">--%</div>
+                        <div id="perfTemp" class="text-[11px] text-amber-300 font-mono">Thermal: --</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Physical RAM & Shared Block Cache</div>
+                        <div id="perfRam" class="text-xl font-extrabold text-white font-mono">0 / 512 MB</div>
+                        <div id="perfMemAvail" class="text-[11px] text-studio-emerald font-mono">MemAvail: -- MB • Pressure: --</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Cache Efficiency & Singleflight</div>
+                        <div id="perfHitRatio" class="text-xl font-extrabold text-studio-gold font-mono">0.0%</div>
+                        <div id="perfCacheCounts" class="text-[11px] text-studio-muted font-mono">Hits: 0 • Misses: 0 • Dedupes: 0</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Active Workloads & Adaptive Pool</div>
+                        <div id="perfActive" class="text-xl font-extrabold text-white font-mono">0 Streams • 0 DL</div>
+                        <div id="perfPool" class="text-[11px] text-studio-cyan font-mono">Clients: 1 • DC Sockets: --</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-studio-panel border border-studio-border space-y-1">
+                        <div class="text-[11px] text-studio-muted font-semibold">Telegram Latency, Startup & Errors</div>
+                        <div id="perfLatency" class="text-xl font-extrabold text-white font-mono">RTT: -- ms</div>
+                        <div id="perfStartupErr" class="text-[11px] text-rose-300 font-mono">Startup: -- ms • Err/1m: 0 • FW/1m: 0</div>
+                    </div>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-studio-panel border border-studio-border space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-white">Runtime Optimization Feature Flags</h4>
+                        <span id="perfUptime" class="text-[11px] font-mono text-studio-muted">Uptime: --</span>
+                    </div>
+                    <div id="perfFlagsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono"></div>
                 </div>
             </div>
 
@@ -857,6 +935,10 @@ admin_html = f'''<!DOCTYPE html>
             localStorage.setItem('cinevibe_bot_url', savedBotUrl);
         }}
         let botUrl = savedBotUrl;
+        const _urlPerfParam = new URLSearchParams(window.location.search || '').get('perf_token') || '';
+        if (_urlPerfParam) localStorage.setItem('cinevibe_perf_token', _urlPerfParam.trim());
+        let perfToken = (localStorage.getItem('cinevibe_perf_token') || '').trim();
+        let perfPollTimer = null;
 
         async function refreshAdminBackendUrl() {{
             if (_isLocalHost) return;
@@ -904,6 +986,8 @@ admin_html = f'''<!DOCTYPE html>
             document.getElementById('cfgTmdbToken').value = tmdbToken;
             document.getElementById('cfgGeminiKey').value = geminiKey;
             document.getElementById('cfgBotUrl').value = botUrl;
+            const cfgPerfInp = document.getElementById('cfgPerfToken');
+            if (cfgPerfInp) cfgPerfInp.value = perfToken;
             document.getElementById('currentMirrorDisplay').innerText = currentMirror;
             refreshAdminBackendUrl();
 
@@ -1102,7 +1186,7 @@ admin_html = f'''<!DOCTYPE html>
 
         // Tab Switching
         function switchTab(tabId) {{
-            const tabs = ['overview', 'tmdb', 'inventory', 'missing', 'editor', 'ai', 'shield', 'settings'];
+            const tabs = ['overview', 'tmdb', 'inventory', 'missing', 'editor', 'ai', 'shield', 'perf', 'settings'];
             tabs.forEach(t => {{
                 const el = document.getElementById(`tab-${{t}}`);
                 const btn = document.getElementById(`nav-${{t}}`);
@@ -1127,9 +1211,90 @@ admin_html = f'''<!DOCTYPE html>
                 'editor': 'Add & Edit Cinema Media',
                 'ai': 'Gemini AI Studio Assistant',
                 'shield': 'Domain Shield Mirrors (HDHub4u-Style)',
+                'perf': 'Live Performance & Telemetry',
                 'settings': 'Security, Engine & API Configuration'
             }};
             document.getElementById('pageTitle').innerText = titleMap[tabId] || 'Admin Studio';
+            if (tabId === 'perf') {{
+                startPerfPolling();
+            }} else {{
+                stopPerfPolling();
+            }}
+        }}
+
+        function startPerfPolling() {{
+            stopPerfPolling();
+            fetchPerfTelemetry(false);
+            perfPollTimer = setInterval(() => fetchPerfTelemetry(false), 2500);
+        }}
+
+        function stopPerfPolling() {{
+            if (perfPollTimer) {{
+                clearInterval(perfPollTimer);
+                perfPollTimer = null;
+            }}
+        }}
+
+        function saveInlinePerfToken() {{
+            const inp = document.getElementById('inlinePerfTokenInput');
+            if (!inp) return;
+            perfToken = inp.value.trim();
+            localStorage.setItem('cinevibe_perf_token', perfToken);
+            const cfgInp = document.getElementById('cfgPerfToken');
+            if (cfgInp) cfgInp.value = perfToken;
+            fetchPerfTelemetry(true);
+        }}
+
+        async function fetchPerfTelemetry(manual = false) {{
+            const badge = document.getElementById('perfConnBadge');
+            const authBox = document.getElementById('perfAuthBox');
+            if (!botUrl) {{
+                if (badge) badge.innerText = 'No Bot URL';
+                return;
+            }}
+            try {{
+                const headers = perfToken ? {{ 'Authorization': `Bearer ${{perfToken}}` }} : {{}};
+                const res = await fetch(`${{botUrl}}/api/perf`, {{ headers, cache: 'no-store' }});
+                if (res.status === 401 || res.status === 403 || res.status === 503) {{
+                    if (badge) badge.innerText = `HTTP ${{res.status}} Auth`;
+                    if (authBox) authBox.classList.remove('hidden');
+                    return;
+                }}
+                if (!res.ok) throw new Error(`HTTP ${{res.status}}`);
+                const d = await res.json();
+                if (authBox) authBox.classList.add('hidden');
+                if (badge) badge.innerText = 'Live • OK';
+
+                const flags = d.flags || {{}};
+                const socksMap = d.dc_targets || d.dc_sockets || {{}};
+                const socks = Object.entries(socksMap).map(([k, v]) => `DC${{k}}:${{v}}`).join(' ') || '--';
+
+                document.getElementById('perfThroughput').innerText = `${{Number(d.upload_mb_s || 0).toFixed(2)}} / ${{Number(d.telegram_mb_s || 0).toFixed(2)}} MB/s`;
+                document.getElementById('perfBytesTot').innerText = `Served: ${{Number(d.total_served_mb || 0).toFixed(1)}} MB • TG In: ${{Number(d.total_telegram_mb || 0).toFixed(1)}} MB`;
+                document.getElementById('perfCpu').innerText = d.cpu_percent != null ? `${{d.cpu_percent}}%` : 'N/A';
+                document.getElementById('perfTemp').innerText = d.cpu_temp_c != null ? `SoC Temp: ${{d.cpu_temp_c}} °C` : 'Thermal sensor unavailable on host';
+                const cUsed = Number(d.cache_used_mb || 0).toFixed(1);
+                const cBudg = Number(d.cache_limit_mb || 0).toFixed(0);
+                document.getElementById('perfRam').innerText = `${{cUsed}} / ${{cBudg}} MB cache`;
+                document.getElementById('perfMemAvail').innerText = `MemAvail: ${{d.ram_available_mb ?? 'N/A'}}/${{d.ram_total_mb ?? '?'}} MB • Pressure: ${{d.cache_pressure || 'normal'}}`;
+                document.getElementById('perfHitRatio').innerText = `${{Number(d.cache_hit_ratio || 0).toFixed(1)}}%`;
+                document.getElementById('perfCacheCounts').innerText = `Hits: ${{d.cache_hits || 0}} • Misses: ${{d.cache_misses || 0}} • Dedupes: ${{d.singleflight_dedupes || 0}}`;
+                document.getElementById('perfActive').innerText = `${{d.active_streams || 0}} Streams • ${{d.active_downloads || 0}} DL`;
+                document.getElementById('perfPool').innerText = `Clients: ${{d.active_clients || 1}} • Sockets: ${{socks}}`;
+                document.getElementById('perfLatency').innerText = d.telegram_rtt_ms != null ? `TG RTT: ${{d.telegram_rtt_ms}} ms` : 'TG RTT: -- ms';
+                document.getElementById('perfStartupErr').innerText = `Startup: ${{d.video_startup_ms ?? '--'}} ms • 503: ${{d.retries_503 || 0}} • FW: ${{d.flood_waits || 0}} • Err: ${{d.transport_errors || 0}}`;
+                document.getElementById('perfUptime').innerText = `Uptime: ${{Math.floor((d.uptime_sec || 0) / 60)}}m ${{Math.floor((d.uptime_sec || 0) % 60)}}s`;
+
+                const fGrid = document.getElementById('perfFlagsGrid');
+                if (fGrid) {{
+                    fGrid.innerHTML = Object.entries(flags).map(([k, v]) =>
+                        `<div class="px-2.5 py-1.5 rounded-lg bg-studio-card border border-studio-border flex items-center justify-between gap-2"><span class="text-studio-muted truncate">${{escapeHtml(k)}}</span><span class="font-bold ${{v ? 'text-studio-emerald' : 'text-rose-400'}}">${{escapeHtml(String(v))}}</span></div>`
+                    ).join('');
+                }}
+            }} catch (e) {{
+                if (badge) badge.innerText = 'Offline';
+                if (manual) showToast(`Failed to reach /api/perf: ${{e.message}}`, true);
+            }}
         }}
 
         function updateMetrics() {{
@@ -1676,6 +1841,11 @@ admin_html = f'''<!DOCTYPE html>
                 document.getElementById('cfgBotUrl').value = cleanBotUrl;
             }}
             botUrl = cleanBotUrl;
+            const cfgPerfInp = document.getElementById('cfgPerfToken');
+            if (cfgPerfInp) {{
+                perfToken = cfgPerfInp.value.trim();
+                localStorage.setItem('cinevibe_perf_token', perfToken);
+            }}
 
             localStorage.setItem('cinevibe_tmdb_key', tmdbKey);
             localStorage.setItem('cinevibe_tmdb_token', tmdbToken);
